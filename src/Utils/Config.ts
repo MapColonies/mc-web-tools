@@ -40,7 +40,6 @@ interface ConfiguredBaseMap extends Omit<IBaseMap, 'baseRasterLayers'> {
   baseRasteLayers: { type: string; options: Record<string, unknown>; [key: string]: unknown }[];
 }
 
-/** Converts BASE_MAPS to the react-components shape: protocol types, tiling scheme by name. */
 const enrichBaseMaps = (baseMaps: { maps: ConfiguredBaseMap[] }): IBaseMaps => ({
   maps: baseMaps.maps.map(({ baseRasteLayers, ...baseMap }) => ({
     ...baseMap,
@@ -55,7 +54,6 @@ const enrichBaseMaps = (baseMaps: { maps: ConfiguredBaseMap[] }): IBaseMaps => (
   })),
 });
 
-/** Same as catalog-app: layer details are read from the layer's catalog record (`layerRecord`). */
 export const LAYER_MANAGER_META_MAPPING: ILayerManagerMetaMapping = {
   layer: {
     id: 'id',
