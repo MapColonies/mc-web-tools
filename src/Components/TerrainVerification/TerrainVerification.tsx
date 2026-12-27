@@ -4,7 +4,6 @@ import {
   CesiumMap,
   CesiumSceneMode,
   TerrainianHeightTool,
-  InspectorTool,
 } from '@map-colonies/react-components';
 import appConfig, { LAYER_MANAGER_META_MAPPING } from '../../Utils/Config';
 import Terrain from '../Terrain/Terrain';
@@ -20,6 +19,7 @@ const TerrainVerification: React.FC = (): JSX.Element => {
       sceneMode={CesiumSceneMode.SCENE3D}
       baseMaps={appConfig.baseMaps}
       layerManagerMetaMapping={LAYER_MANAGER_META_MAPPING}
+      showDebugger
     >
       <Cesium3DTileset
         url={`${appConfig.publicUrl}/assets/tileset/L16_31023/L16_31023.json`}
@@ -27,7 +27,6 @@ const TerrainVerification: React.FC = (): JSX.Element => {
       />
       <Terrain />
       <TerrainianHeightTool />
-      <InspectorTool />
     </CesiumMap>
   );
 };
