@@ -1,6 +1,6 @@
 import React from 'react';
 import { CesiumMap, CesiumSceneMode } from '@map-colonies/react-components';
-import appConfig from '../../Utils/Config';
+import appConfig, { LAYER_MANAGER_META_MAPPING } from '../../Utils/Config';
 
 const FootprintVerification: React.FC = (): JSX.Element => {
   return (
@@ -8,8 +8,9 @@ const FootprintVerification: React.FC = (): JSX.Element => {
       style={{ height: '100%' }}
       center={JSON.parse(appConfig.mapCenter)}
       zoom={+appConfig.mapZoom}
-      sceneModes={[CesiumSceneMode.SCENE2D]}
+      sceneMode={CesiumSceneMode.SCENE2D}
       baseMaps={appConfig.baseMaps}
+      layerManagerMetaMapping={LAYER_MANAGER_META_MAPPING}
     />
   );
 };

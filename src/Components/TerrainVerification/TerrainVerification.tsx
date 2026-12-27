@@ -6,7 +6,7 @@ import {
   TerrainianHeightTool,
   InspectorTool,
 } from '@map-colonies/react-components';
-import appConfig from '../../Utils/Config';
+import appConfig, { LAYER_MANAGER_META_MAPPING } from '../../Utils/Config';
 import Terrain from '../Terrain/Terrain';
 
 import './TerrainVerification.css';
@@ -17,8 +17,9 @@ const TerrainVerification: React.FC = (): JSX.Element => {
       style={{ height: '95%' }}
       center={JSON.parse(appConfig.mapCenter)}
       zoom={+appConfig.mapZoom}
-      sceneModes={[CesiumSceneMode.SCENE3D]}
+      sceneMode={CesiumSceneMode.SCENE3D}
       baseMaps={appConfig.baseMaps}
+      layerManagerMetaMapping={LAYER_MANAGER_META_MAPPING}
     >
       <Cesium3DTileset
         url={`${appConfig.publicUrl}/assets/tileset/L16_31023/L16_31023.json`}

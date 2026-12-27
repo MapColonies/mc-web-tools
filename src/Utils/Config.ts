@@ -1,9 +1,10 @@
-import { CesiumGeographicTilingScheme } from '@map-colonies/react-components';
-import { IRasterLayer } from '@map-colonies/react-components/dist/cesium-map/layers-manager';
 import {
   IBaseMap,
   IBaseMaps,
-} from '@map-colonies/react-components/dist/cesium-map/settings/settings';
+  ILayerManagerMetaMapping,
+  IRasterLayer,
+  LayerType,
+} from '@map-colonies/react-components';
 
 const PUBLIC_URL = (window as any)._env_.PUBLIC_URL;
 const MAP_CENTER = (window as any)._env_.MAP_CENTER;
@@ -35,26 +36,36 @@ export enum LinkType {
   LEGEND = 'LEGEND',
 }
 
-const enrichBaseMaps = (baseMaps: IBaseMaps): IBaseMaps => {
-  return {
-    maps: baseMaps.maps.map((baseMap: IBaseMap) => {
+interface ConfiguredBaseMap extends Omit<IBaseMap, 'baseRasterLayers'> {
+  baseRasteLayers: { type: string; options: Record<string, unknown>; [key: string]: unknown }[];
+}
+
+/** Converts BASE_MAPS to the react-components shape: protocol types, tiling scheme by name. */
+const enrichBaseMaps = (baseMaps: { maps: ConfiguredBaseMap[] }): IBaseMaps => ({
+  maps: baseMaps.maps.map(({ baseRasteLayers, ...baseMap }) => ({
+    ...baseMap,
+    baseRasterLayers: baseRasteLayers.map((rasterLayer) => {
+      const type = rasterLayer.type.replace(/_LAYER$/, '') as LayerType;
       return {
-        ...baseMap,
-        baseRasteLayers: (baseMap.baseRasteLayers as IRasterLayer[]).map((rasterLayer) => {
-          return {
-            ...rasterLayer,
-            options: {
-              ...rasterLayer.options,
-              tilingScheme:
-                rasterLayer.type === LinkType.WMTS_LAYER
-                  ? new CesiumGeographicTilingScheme()
-                  : undefined,
-            },
-          };
-        }),
-      };
+        ...rasterLayer,
+        type,
+        options: { ...rasterLayer.options, ...(type === 'WMTS' && { tilingScheme: 'geographic' }) },
+      } as IRasterLayer;
     }),
-  };
+  })),
+});
+
+/** Same as catalog-app: layer details are read from the layer's catalog record (`layerRecord`). */
+export const LAYER_MANAGER_META_MAPPING: ILayerManagerMetaMapping = {
+  layer: {
+    id: 'id',
+    name: 'layerRecord.productName',
+    footprint: 'layerRecord.footprint',
+  },
+  dataLayer: {
+    name: 'layerRecord.featureStructure.aliasLayerName',
+    fields: 'layerRecord.featureStructure.fields',
+  },
 };
 
 class Config {
