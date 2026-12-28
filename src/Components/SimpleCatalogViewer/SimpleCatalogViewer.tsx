@@ -137,6 +137,7 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
         showActiveLayers={false}
         showCompass={appConfig.showCompass}
         sceneModePicker={false}
+        infoBox={false}
         layerManagerMetaMapping={LAYER_MANAGER_META_MAPPING}
         // className={`simpleViewer ${isLoading ? "loading" : ""}`}
       >
