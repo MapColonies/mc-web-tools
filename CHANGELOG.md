@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.1.7](https://github.com/MapColonies/mc-web-tools/compare/v3.1.6...v3.1.7) (2026-12-28)
+
+
+### Bug Fixes
+
+* update shared components version ([#40](https://github.com/MapColonies/mc-web-tools/issues/40)) ([6d868c9](https://github.com/MapColonies/mc-web-tools/commit/6d868c945e320eacc1f232a0d21ad7a6c7a20c39))
+
 ## [3.1.6](https://github.com/MapColonies/mc-web-tools/compare/v3.1.5...v3.1.6) (2026-10-28)
 
 
