@@ -1,9 +1,10 @@
-import { CesiumGeographicTilingScheme } from '@map-colonies/react-components';
-import { IRasterLayer } from '@map-colonies/react-components/dist/cesium-map/layers-manager';
 import {
   IBaseMap,
   IBaseMaps,
-} from '@map-colonies/react-components/dist/cesium-map/settings/settings';
+  ILayerManagerMetaMapping,
+  IRasterLayer,
+  LayerType,
+} from '@map-colonies/react-components';
 
 const PUBLIC_URL = (window as any)._env_.PUBLIC_URL;
 const MAP_CENTER = (window as any)._env_.MAP_CENTER;
@@ -16,6 +17,7 @@ const TOKEN_ATTRIBUTE_NAME = (window as any)._env_.ACCESS_TOKEN_ATTRIBUTE_NAME;
 const MAP_SERVICE_RASTER_URL = (window as any)._env_.MAP_SERVICE_RASTER_URL;
 const CSW_RASTER_URL = (window as any)._env_.CSW_RASTER_URL;
 const CSW_3D_URL = (window as any)._env_.CSW_3D_URL;
+const SHOW_COMPASS = (window as any)._env_.SHOW_COMPASS;
 
 export enum LinkType {
   WMTS_BASE = 'WMTS_BASE',
@@ -35,26 +37,34 @@ export enum LinkType {
   LEGEND = 'LEGEND',
 }
 
-const enrichBaseMaps = (baseMaps: IBaseMaps): IBaseMaps => {
-  return {
-    maps: baseMaps.maps.map((baseMap: IBaseMap) => {
+interface ConfiguredBaseMap extends Omit<IBaseMap, 'baseRasterLayers'> {
+  baseRasteLayers: { type: string; options: Record<string, unknown>; [key: string]: unknown }[];
+}
+
+const enrichBaseMaps = (baseMaps: { maps: ConfiguredBaseMap[] }): IBaseMaps => ({
+  maps: baseMaps.maps.map(({ baseRasteLayers, ...baseMap }) => ({
+    ...baseMap,
+    baseRasterLayers: baseRasteLayers.map((rasterLayer) => {
+      const type = rasterLayer.type.replace(/_LAYER$/, '') as LayerType;
       return {
-        ...baseMap,
-        baseRasteLayers: (baseMap.baseRasteLayers as IRasterLayer[]).map((rasterLayer) => {
-          return {
-            ...rasterLayer,
-            options: {
-              ...rasterLayer.options,
-              tilingScheme:
-                rasterLayer.type === LinkType.WMTS_LAYER
-                  ? new CesiumGeographicTilingScheme()
-                  : undefined,
-            },
-          };
-        }),
-      };
+        ...rasterLayer,
+        type,
+        options: { ...rasterLayer.options, ...(type === 'WMTS' && { tilingScheme: 'geographic' }) },
+      } as IRasterLayer;
     }),
-  };
+  })),
+});
+
+export const LAYER_MANAGER_META_MAPPING: ILayerManagerMetaMapping = {
+  layer: {
+    id: 'id',
+    name: 'layerRecord.productName',
+    footprint: 'layerRecord.footprint',
+  },
+  dataLayer: {
+    name: 'layerRecord.featureStructure.aliasLayerName',
+    fields: 'layerRecord.featureStructure.fields',
+  },
 };
 
 class Config {
@@ -64,6 +74,7 @@ class Config {
   public baseMaps = enrichBaseMaps(BASE_MAPS);
   public terrainProviderUrl = DEFAULT_TERRAIN_PROVIDER_URL;
   public apps = APPS;
+  public showCompass = SHOW_COMPASS;
   public simpleCatalogViewerTool = {
     tokenInjectionType: TOKEN_INJECTION_TYPE,
     tokenAttributeName: TOKEN_ATTRIBUTE_NAME,

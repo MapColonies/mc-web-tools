@@ -9,7 +9,7 @@ import {
   CesiumSceneMode,
 } from '@map-colonies/react-components';
 import { useQueryParams } from '../../Hooks/useQueryParams';
-import appConfig, { LinkType } from '../../Utils/Config';
+import appConfig, { LAYER_MANAGER_META_MAPPING, LinkType } from '../../Utils/Config';
 import Terrain from '../Terrain/Terrain';
 import { getFootprintsCollection } from './utils';
 import { getRecordsQueryByID, parseQueryResults } from './utils/cswQueryBuilder';
@@ -132,8 +132,13 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
       <CesiumMap
         center={clientPosition?.center ?? JSON.parse(appConfig.mapCenter)}
         zoom={clientPosition?.zoom ?? appConfig.mapZoom}
-        sceneModes={[CesiumSceneMode.SCENE3D]}
+        sceneMode={CesiumSceneMode.SCENE3D}
         baseMaps={appConfig.baseMaps}
+        showActiveLayers={false}
+        showCompass={appConfig.showCompass}
+        sceneModePicker={false}
+        infoBox={false}
+        layerManagerMetaMapping={LAYER_MANAGER_META_MAPPING}
         // className={`simpleViewer ${isLoading ? "loading" : ""}`}
       >
         {models.map((model) => {

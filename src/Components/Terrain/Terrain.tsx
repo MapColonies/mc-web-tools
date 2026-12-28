@@ -33,11 +33,15 @@ const Terrain: React.FC = () => {
     };
 
     if (appConfig.terrainProviderUrl) {
-      mapViewer.terrainProvider = new CesiumCesiumTerrainProvider({
-        url: appConfig.terrainProviderUrl,
-      });
-      // @ts-ignore
-      mapViewer.terrainProvider.errorEvent.addEventListener(handleTerrainError);
+      void CesiumCesiumTerrainProvider.fromUrl(appConfig.terrainProviderUrl)
+        .then((provider) => {
+          mapViewer.terrainProvider = provider;
+          provider.errorEvent.addEventListener(handleTerrainError);
+        })
+        .catch((e) => {
+          console.error('Terrain provider error: Falling back to default terrain.', e);
+          mapViewer.terrainProvider = new CesiumEllipsoidTerrainProvider({});
+        });
     } else {
       console.error('Terrain Provider Access Error:\n\nEmpty Terrain URL');
       mapViewer.terrainProvider = new CesiumEllipsoidTerrainProvider({});
