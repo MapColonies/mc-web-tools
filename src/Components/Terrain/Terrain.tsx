@@ -4,9 +4,11 @@ import {
   Box,
   CesiumCesiumTerrainProvider,
   CesiumEllipsoidTerrainProvider,
+  CesiumResource,
   useCesiumMap,
 } from '@map-colonies/react-components';
 import appConfig from '../../Utils/Config';
+import { getInjectedAuth } from '../../Utils/accessToken';
 
 import './Terrain.css';
 
@@ -33,7 +35,13 @@ const Terrain: React.FC = () => {
     };
 
     if (appConfig.terrainProviderUrl) {
-      void CesiumCesiumTerrainProvider.fromUrl(appConfig.terrainProviderUrl)
+      const auth = getInjectedAuth();
+      const terrainResource = new CesiumResource({
+        url: appConfig.terrainProviderUrl,
+        headers: auth?.headers,
+        queryParameters: auth?.queryParameters,
+      });
+      void CesiumCesiumTerrainProvider.fromUrl(terrainResource)
         .then((provider) => {
           mapViewer.terrainProvider = provider;
           provider.errorEvent.addEventListener(handleTerrainError);

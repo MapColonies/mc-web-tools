@@ -34,6 +34,7 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
   const [footprints, setFootprints] = useState<Record<string, unknown>[]>([]);
   // const [isLoading, setIsLoading] = useState(true);
   const queryParams = useQueryParams();
+  const baseMaps = useBaseMaps();
 
   let clientPosition: IClientFlyToPosition | undefined = undefined;
   let modelIds: string[] = [];
@@ -93,7 +94,7 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
       console.warn('You provided more than 2 models. This is not recommended');
     }
 
-    if (userToken) {
+    if (userToken && modelIds.length > 0) {
       const cswRequestHandler = async (
         url: string,
         method: string,
@@ -133,12 +134,13 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
         center={clientPosition?.center ?? JSON.parse(appConfig.mapCenter)}
         zoom={clientPosition?.zoom ?? appConfig.mapZoom}
         sceneMode={CesiumSceneMode.SCENE3D}
-        baseMaps={appConfig.baseMaps}
+        baseMaps={baseMaps}
         showActiveLayers={false}
         showCompass={appConfig.showCompass}
         sceneModePicker={false}
         infoBox={false}
         layerManagerMetaMapping={LAYER_MANAGER_META_MAPPING}
+        auth={getInjectedAuth()}
         // className={`simpleViewer ${isLoading ? "loading" : ""}`}
       >
         {models.map((model) => {
