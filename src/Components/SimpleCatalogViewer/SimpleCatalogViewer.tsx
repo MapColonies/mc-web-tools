@@ -134,6 +134,9 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
         zoom={clientPosition?.zoom ?? appConfig.mapZoom}
         sceneMode={CesiumSceneMode.SCENE3D}
         baseMaps={appConfig.baseMaps}
+        showActiveLayers={false}
+        showCompass={appConfig.showCompass}
+        sceneModePicker={false}
         layerManagerMetaMapping={LAYER_MANAGER_META_MAPPING}
         // className={`simpleViewer ${isLoading ? "loading" : ""}`}
       >

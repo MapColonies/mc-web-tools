@@ -19,6 +19,7 @@
   CONFIGURATION_DEFAULT_TERRAIN_PROVIDER_URL: {{ quote .Values.env.defaultTerrainProviderUrl }}
   CONFIGURATION_APPS: {{ quote .Values.env.apps }}
   CONFIGURATION_CSW_3D_URL: {{ quote .Values.env.csw3DUrl }}
+  CONFIGURATION_SHOW_COMPASS: {{ quote .Values.env.showCompass }}
   CONFIGURATION_SHOULD_SHOW_PRECISION_DISCLAIMER: {{ quote .Values.env.shouldShowPrecisionDisclaimer }}
 {{- end }}
 

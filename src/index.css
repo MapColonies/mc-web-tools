@@ -10,6 +10,11 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
 
+/* Move the right-side Cesium buttons up into the compass's place when the compass is hidden */
+.cesium-viewer:not(:has(.compass)) .cesium-viewer-toolbar {
+  top: 24px;
+}
+
 /* width */
 ::-webkit-scrollbar {
   width: 10px;
