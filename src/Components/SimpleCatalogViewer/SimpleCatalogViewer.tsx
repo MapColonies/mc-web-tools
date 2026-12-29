@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AxiosResponse } from 'axios';
 import {
   Cesium3DTileset,
@@ -117,6 +117,11 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
     missingParams.length > 0
   );
 
+  const mapCenter = useMemo((): [number, number] => {
+    const center = clientPosition?.center ?? JSON.parse(appConfig.mapCenter);
+    return center;
+  }, [positionQueried]);
+
   const closeMissingParamsDialog = (): void => {
     setIsMissingParamsDialogOpen(false);
   };
@@ -163,7 +168,7 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
   return (
     <>
       <CesiumMap
-        center={clientPosition?.center ?? JSON.parse(appConfig.mapCenter)}
+        center={mapCenter}
         zoom={clientPosition?.zoom ?? appConfig.mapZoom}
         sceneMode={CesiumSceneMode.SCENE3D}
         baseMaps={baseMaps}
