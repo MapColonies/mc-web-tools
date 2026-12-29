@@ -42,6 +42,6 @@
 }
 
 .dark-theme .mdc-dialog .mdc-dialog__content {
-  color: var(--mdc-theme-text-primary-on-dark, #fff);
+  color: var(--mdc-theme-on-surface);
   padding: 0 20px;
 }
