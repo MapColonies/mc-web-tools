@@ -13,6 +13,6 @@ keys = [
   "/configuration/basemap/management/url",
   "/configuration/access/token/attribute/name",
   "/configuration/access/token/injection/type",
+  "/configuration/access/token/value",
   "/configuration/show/compass",
-  "/configuration/access/token/token/value",
 ]

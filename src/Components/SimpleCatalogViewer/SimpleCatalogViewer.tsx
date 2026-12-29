@@ -41,7 +41,7 @@ const QUERY_PARAM = {
   position: 'position',
 } as const;
 const OPTIONAL_PARAMS = [QUERY_PARAM.showExtent, QUERY_PARAM.position];
-const EXAMPLE_QUERY = `?${QUERY_PARAM.token}=TOKEN&${QUERY_PARAM.modelIds}=ID1,ID2[&${QUERY_PARAM.showExtent}=true&${QUERY_PARAM.position}=LON,LAT,ZOOM_LEVEL]`;
+const EXAMPLE_QUERY = `?${QUERY_PARAM.token}=TOKEN&${QUERY_PARAM.modelIds}=ID1,ID2[&${QUERY_PARAM.showExtent}=true][&${QUERY_PARAM.position}=LON,LAT,ZOOM_LEVEL]`;
 const MAXIMUM_SCREEN_SPACE_ERROR = 5;
 const CULL_REQUESTS_WHILE_MOVING_MULTIPLIER = 120;
 interface IClientFlyToPosition {
@@ -268,8 +268,7 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
             })}
           </Box>
           <Typography tag="p" className="missingParamsHint">
-            Add them to the URL and reload the page. Until then the map will stay without a 3D
-            model.
+            Add them to the URL and reload the page.
           </Typography>
           <Typography tag="code" className="missingParamsExample">
             {EXAMPLE_QUERY}
