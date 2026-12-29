@@ -55,7 +55,7 @@ class Config {
   public accessToken = {
     injectionType: TOKEN_INJECTION_TYPE as string,
     attributeName: TOKEN_ATTRIBUTE_NAME as string,
-    tokenValue: (TOKEN_VALUE as string),
+    tokenValue: TOKEN_VALUE as string,
   };
   public simpleCatalogViewerTool = {
     mapSericeRasterUrl: MAP_SERVICE_RASTER_URL,
