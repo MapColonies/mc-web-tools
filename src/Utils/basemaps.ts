@@ -36,16 +36,11 @@ interface Basemap {
   layers: BasemapLayer[];
 }
 
-const EXTERNAL_LAYER_TYPES: LayerType[] = ['XYZ', 'WMTS', 'WMS'];
-
 const buildExternalLayer = (
   layer: BasemapLayer,
   { protocol, name, url, extras = {} }: ExternalSource['details']
 ): IRasterLayer | undefined => {
-  if (!EXTERNAL_LAYER_TYPES.includes(protocol as LayerType)) {
-    return undefined;
-  }
-  return {
+  const newLayer = {
     id: layer.id,
     type: protocol as LayerType,
     opacity: layer.opacity,
@@ -54,6 +49,7 @@ const buildExternalLayer = (
     layerRecord: { productName: name },
     options: { ...extras, url } as IRasterLayer['options'],
   };
+  return newLayer;
 };
 
 const buildCatalogLayer = (
@@ -103,7 +99,6 @@ export const toIBaseMaps = (basemaps: Basemap[], auth?: InjectedAuth): IBaseMaps
   };
 };
 
-/** Appends `/basemaps` to the path, keeping any query string of the base URL. */
 export const buildBasemapsUrl = (baseUrl: string): string => {
   const url = new URL(baseUrl, window.location.origin);
   url.pathname = `${url.pathname.replace(/\/+$/, '')}/basemaps`;

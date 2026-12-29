@@ -7,8 +7,20 @@ import {
   CesiumGeojsonLayer,
   CesiumMap,
   CesiumSceneMode,
+  Box,
 } from '@map-colonies/react-components';
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Typography,
+} from '@map-colonies/react-core';
+import { useBaseMaps } from '../../Hooks/useBaseMaps';
 import { useQueryParams } from '../../Hooks/useQueryParams';
+import { getInjectedAuth } from '../../Utils/accessToken';
 import appConfig, { LAYER_MANAGER_META_MAPPING, LinkType } from '../../Utils/Config';
 import Terrain from '../Terrain/Terrain';
 import { getFootprintsCollection } from './utils';
@@ -22,6 +34,14 @@ import {
 
 import './SimpleCatalogViewer.css';
 
+const QUERY_PARAM = {
+  token: 'token',
+  modelIds: 'model_ids',
+  showExtent: 'show_extent',
+  position: 'position',
+} as const;
+const OPTIONAL_PARAMS = [QUERY_PARAM.showExtent, QUERY_PARAM.position];
+const EXAMPLE_QUERY = `?${QUERY_PARAM.token}=TOKEN&${QUERY_PARAM.modelIds}=ID1,ID2[&${QUERY_PARAM.showExtent}=true&${QUERY_PARAM.position}=LON,LAT,ZOOM_LEVEL]`;
 const MAXIMUM_SCREEN_SPACE_ERROR = 5;
 const CULL_REQUESTS_WHILE_MOVING_MULTIPLIER = 120;
 interface IClientFlyToPosition {
@@ -39,15 +59,15 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
   let clientPosition: IClientFlyToPosition | undefined = undefined;
   let modelIds: string[] = [];
   let shouldShowExtent = false;
-  let idQueried: string | null = queryParams.get('model_ids');
+  let idQueried: string | null = queryParams.get(QUERY_PARAM.modelIds);
   if (idQueried == null) {
     console.error(
-      `Error: model_ids does not exists in the query params!\nA good example: "http://url?model_ids=ID1,ID2"`
+      `Error: ${QUERY_PARAM.modelIds} does not exists in the query params!\nA good example: "http://url?${QUERY_PARAM.modelIds}=ID1,ID2"`
     );
   } else {
     if (!validateIDsQuery(idQueried)) {
       console.error(
-        `Error: model_ids does not fit the specification!\nA good example: "http://url?model_ids=ID1,ID2"`
+        `Error: ${QUERY_PARAM.modelIds} does not fit the specification!\nA good example: "http://url?${QUERY_PARAM.modelIds}=ID1,ID2"`
       );
     } else {
       modelIds = idQueried.split(',');
@@ -57,11 +77,11 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
     }
   }
 
-  const positionQueried: string | null = queryParams.get('position');
+  const positionQueried: string | null = queryParams.get(QUERY_PARAM.position);
   if (positionQueried != null) {
     if (!validatePositionQuery(positionQueried)) {
       console.error(
-        `Error: position does not fit the specification!\nA good example: "http://url?position=lon,lat,height"\nP.S\nThe position param is optional`
+        `Error: ${QUERY_PARAM.position} does not fit the specification!\nA good example: "http://url?${QUERY_PARAM.position}=lon,lat,height"\nP.S\nThe ${QUERY_PARAM.position} param is optional`
       );
     } else {
       const parsedPosition = positionQueried.split(',');
@@ -71,23 +91,35 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
       };
     }
   }
-  const userToken = queryParams.get('token');
+  const userToken = queryParams.get(QUERY_PARAM.token);
   if (userToken === null) {
     console.error(
-      `Error: No token was provided. The token should be as a query param with the name "token".\nA good example: "http://url?token=TOKEN"`
+      `Error: No token was provided. The token should be as a query param with the name "${QUERY_PARAM.token}".\nA good example: "http://url?${QUERY_PARAM.token}=TOKEN"`
     );
   }
 
-  const shouldShowExtentQueried = queryParams.get('show_extent');
+  const shouldShowExtentQueried = queryParams.get(QUERY_PARAM.showExtent);
   if (shouldShowExtentQueried != null) {
     if (!validateShowExtent(shouldShowExtentQueried)) {
       console.error(
-        `Error: show_extent parameter does not fit the specification!\nA good example: http://url?show_extent=true"`
+        `Error: ${QUERY_PARAM.showExtent} parameter does not fit the specification!\nA good example: http://url?${QUERY_PARAM.showExtent}=true"`
       );
     } else {
       shouldShowExtent = JSON.parse(shouldShowExtentQueried);
     }
   }
+
+  const missingParams = [
+    ...(userToken ? [] : [QUERY_PARAM.token]),
+    ...(modelIds.length > 0 ? [] : [QUERY_PARAM.modelIds]),
+  ];
+  const [isMissingParamsDialogOpen, setIsMissingParamsDialogOpen] = useState(
+    missingParams.length > 0
+  );
+
+  const closeMissingParamsDialog = (): void => {
+    setIsMissingParamsDialogOpen(false);
+  };
 
   useEffect(() => {
     if (modelIds.length > 2) {
@@ -192,6 +224,56 @@ const SimpleCatalogViewer: React.FC = (): JSX.Element => {
         )}
         <Terrain />
       </CesiumMap>
+      <Dialog
+        className="missingParamsDialog"
+        open={isMissingParamsDialogOpen}
+        preventOutsideDismiss
+        onClose={closeMissingParamsDialog}
+      >
+        <DialogTitle>
+          <Typography tag="span" className="missingParamsIcon">
+            !
+          </Typography>
+          Missing query parameters
+          <IconButton
+            className="closeIcon mc-icon-Close"
+            label="CLOSE"
+            onClick={closeMissingParamsDialog}
+          />
+        </DialogTitle>
+        <DialogContent>
+          <Typography tag="p">
+            Required query parameters are shown in red, while optional parameters are shown in
+            orange:
+          </Typography>
+          <Box className="missingParamsList">
+            {missingParams.map((param) => {
+              return (
+                <Typography tag="code" key={param} className="requiredParam">
+                  {param}
+                </Typography>
+              );
+            })}
+            {OPTIONAL_PARAMS.map((param) => {
+              return (
+                <Typography tag="code" key={param} className="optionalParam">
+                  {param}
+                </Typography>
+              );
+            })}
+          </Box>
+          <Typography tag="p" className="missingParamsHint">
+            Add them to the URL and reload the page. Until then the map will stay without a 3D
+            model.
+          </Typography>
+          <Typography tag="code" className="missingParamsExample">
+            {EXAMPLE_QUERY}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeMissingParamsDialog}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 };

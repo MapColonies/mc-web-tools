@@ -5,6 +5,8 @@ import version from '../../../package.json';
 import Header from '../Header/Header';
 import Routing from '../Routing/Routing';
 
+import '@map-colonies/react-core/dist/dialog/styles';
+import '@map-colonies/react-core/dist/button/styles';
 import './Layout.css';
 
 const Layout: React.FC = (): JSX.Element => {

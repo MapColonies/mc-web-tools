@@ -36,3 +36,98 @@
   max-height: 300px;
   overflow-x: auto;
 }
+
+.dark-theme .missingParamsDialog.mdc-dialog .mdc-dialog__surface {
+  width: 1040px;
+  max-width: calc(100vw - 32px);
+}
+
+.dark-theme .missingParamsDialog.mdc-dialog .mdc-dialog__title {
+  font-size: 24px;
+  padding: 28px 40px;
+  gap: 16px;
+}
+
+.missingParamsDialog .closeIcon {
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 36px;
+  cursor: pointer;
+}
+
+.missingParamsDialog .closeIcon:focus {
+  outline: none;
+}
+
+.missingParamsDialog .missingParamsIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--mdc-theme-gc-error-medium, #ff3636);
+  background: rgba(255, 54, 54, 0.12);
+  color: var(--mdc-theme-gc-error-medium, #ff3636);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.dark-theme .missingParamsDialog.mdc-dialog .mdc-dialog__content {
+  font-size: 19px;
+  line-height: 1.6;
+  padding: 36px 40px 12px;
+}
+
+.missingParamsDialog p {
+  margin: 0 0 16px;
+}
+
+.missingParamsDialog .missingParamsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.missingParamsDialog .missingParamsList code {
+  padding: 8px 16px;
+  border: 1px solid;
+  border-radius: 20px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.missingParamsDialog .missingParamsList .requiredParam {
+  border-color: var(--mdc-theme-gc-error-medium, #ff3636);
+  background: rgba(255, 54, 54, 0.12);
+  color: var(--mdc-theme-gc-error-medium, #ff3636);
+}
+
+.missingParamsDialog .missingParamsList .optionalParam {
+  border-color: var(--mdc-theme-gc-warning-high, #ffa032);
+  background: rgba(255, 160, 50, 0.12);
+  color: var(--mdc-theme-gc-warning-high, #ffa032);
+}
+
+.missingParamsDialog .missingParamsHint {
+  opacity: 0.75;
+}
+
+.missingParamsDialog .missingParamsExample {
+  display: block;
+  margin-bottom: 16px;
+  padding: 16px 24px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.dark-theme .missingParamsDialog.mdc-dialog .mdc-dialog__actions {
+  padding: 8px 28px 24px;
+}
