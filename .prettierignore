@@ -4,3 +4,4 @@ helm
 public
 CHANGELOG.md
 *.json
+build

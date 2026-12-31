@@ -29,8 +29,7 @@ export const requestHandlerWithToken = async (
   params: AxiosRequestConfig,
   token: string
 ): Promise<AxiosResponse> => {
-  const injectionType = appConfig.simpleCatalogViewerTool.tokenInjectionType;
-  const attributeName = appConfig.simpleCatalogViewerTool.tokenAttributeName;
+  const { injectionType, attributeName } = appConfig.accessToken;
   const reqConfig = { ...params };
 
   if (injectionType.toLowerCase() === 'header') {
