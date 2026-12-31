@@ -1,103 +1,8 @@
-import {
-  IBaseMap,
-  IBaseMaps,
-  InjectedAuth,
-  IRasterLayer,
-  LayerType,
-} from '@map-colonies/react-components';
-import { adaptCapabilityToWmtsOptions } from '@map-colonies/react-components/bridge';
-import { withAuthQueryParameters } from './accessToken';
-
-type Capability = NonNullable<Parameters<typeof adaptCapabilityToWmtsOptions>[0]>;
-
-interface CatalogSource {
-  type: 'CATALOG_RESOURCE';
-  layer: Record<string, unknown> | null;
-  capabilities: Capability | null;
-}
-
-interface ExternalSource {
-  type: 'EXTERNAL';
-  details: { protocol: string; name: string; url: string; extras?: Record<string, unknown> };
-}
-
-interface BasemapLayer {
-  id: string;
-  order: number;
-  opacity: number;
-  source: CatalogSource | ExternalSource;
-}
-
-interface Basemap {
-  id: string;
-  name: string;
-  thumbnail?: { url: string };
-  isCurrent: boolean;
-  layers: BasemapLayer[];
-}
-
-const buildExternalLayer = (
-  layer: BasemapLayer,
-  { protocol, name, url, extras = {} }: ExternalSource['details']
-): IRasterLayer | undefined => {
-  const newLayer = {
-    id: layer.id,
-    type: protocol as LayerType,
-    opacity: layer.opacity,
-    zIndex: layer.order,
-    noAuth: true,
-    layerRecord: { productName: name },
-    options: { ...extras, url } as IRasterLayer['options'],
-  };
-  return newLayer;
-};
-
-const buildCatalogLayer = (
-  layer: BasemapLayer,
-  { layer: record, capabilities }: CatalogSource
-): IRasterLayer | undefined => {
-  if (!record || !capabilities) {
-    return undefined;
-  }
-  try {
-    return {
-      id: layer.id,
-      type: 'WMTS',
-      opacity: layer.opacity,
-      zIndex: layer.order,
-      layerRecord: record,
-      options: adaptCapabilityToWmtsOptions(capabilities),
-    };
-  } catch (error) {
-    console.error(`Basemap layer "${layer.id}" has unusable WMTS capabilities`, error);
-    return undefined;
-  }
-};
-
-const buildRasterLayer = (layer: BasemapLayer): IRasterLayer | undefined =>
-  layer.source.type === 'EXTERNAL'
-    ? buildExternalLayer(layer, layer.source.details)
-    : buildCatalogLayer(layer, layer.source);
-
-export const toIBaseMaps = (basemaps: Basemap[], auth?: InjectedAuth): IBaseMaps => {
-  const hasCurrent = basemaps.some((basemap) => basemap.isCurrent);
-  return {
-    maps: basemaps.map(
-      (basemap, idx): IBaseMap => ({
-        id: basemap.id,
-        title: basemap.name,
-        thumbnail: basemap.thumbnail?.url
-          ? withAuthQueryParameters(basemap.thumbnail.url, auth)
-          : undefined,
-        isCurrent: hasCurrent ? basemap.isCurrent : idx === 0,
-        baseRasterLayers: [...basemap.layers]
-          .sort((a, b) => a.order - b.order)
-          .map(buildRasterLayer)
-          .filter((layer): layer is IRasterLayer => layer !== undefined),
-      })
-    ),
-  };
-};
+import type { Basemap } from '@map-colonies/app-shared';
+import { IBaseMaps, InjectedAuth } from '@map-colonies/react-components';
+import { toIBaseMaps } from '@map-colonies/react-components/bridge';
+import { appendAuthQueryParameters } from './accessToken';
+import { LAYER_MANAGER_META_MAPPING } from './Config';
 
 export const buildBasemapsUrl = (baseUrl: string): string => {
   const url = new URL(baseUrl, window.location.origin);
@@ -106,11 +11,18 @@ export const buildBasemapsUrl = (baseUrl: string): string => {
 };
 
 export const fetchBaseMaps = async (baseUrl: string, auth?: InjectedAuth): Promise<IBaseMaps> => {
-  const response = await fetch(withAuthQueryParameters(buildBasemapsUrl(baseUrl), auth), {
+  const response = await fetch(appendAuthQueryParameters(buildBasemapsUrl(baseUrl), auth), {
     headers: { Accept: 'application/json', ...auth?.headers },
   });
   if (!response.ok) {
     throw new Error(`basemap-management responded ${response.status} ${response.statusText}`);
   }
-  return toIBaseMaps((await response.json()) as Basemap[], auth);
+  const basemaps = (await response.json()) as Basemap[];
+  const baseMaps = toIBaseMaps(basemaps, LAYER_MANAGER_META_MAPPING, {
+    resolveThumbnailUrl: (url: string): string => {
+      const authorizedUrl = appendAuthQueryParameters(url, auth);
+      return authorizedUrl;
+    },
+  });
+  return baseMaps;
 };

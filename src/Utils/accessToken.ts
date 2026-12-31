@@ -12,8 +12,8 @@ export const getInjectedAuth = (): InjectedAuth | undefined => {
     : { queryParameters: credentials };
 };
 
-export const withAuthQueryParameters = (url: string, auth?: InjectedAuth): string => {
-  if (!auth?.queryParameters || url.startsWith('data:')) {
+export const appendAuthQueryParameters = (url: string, auth?: InjectedAuth): string => {
+  if (!auth?.queryParameters) {
     return url;
   }
   const result = new URL(url, window.location.origin);
